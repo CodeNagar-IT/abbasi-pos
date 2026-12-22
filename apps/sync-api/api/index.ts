@@ -28,9 +28,23 @@ function buildHandler() {
   return createSyncHandler({ store, apiKey, corsOrigin });
 }
 
+export async function dispatchVercelRoute(
+  req: IncomingMessage,
+  res: ServerResponse,
+  fixedPath: string,
+): Promise<void> {
+  if (!cachedHandler) {
+    cachedHandler = buildHandler();
+  }
+  const origUrl = req.url ?? '/';
+  const qIdx = origUrl.indexOf('?');
+  const search = qIdx >= 0 ? origUrl.slice(qIdx) : '';
+  req.url = `${fixedPath}${search}`;
+  await cachedHandler(req, res);
+}
+
 /**
- * Vercel Serverless Function entry point for `apps/sync-api`.
- * Reuses the initialized store/handler across warm invocations.
+ * Vercel Serverless Function fallback entry point.
  */
 export default async function handler(
   req: IncomingMessage,
