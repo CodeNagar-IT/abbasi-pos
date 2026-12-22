@@ -9,11 +9,8 @@
     "noEmit": true,
     "allowSyntheticDefaultImports": true,
     "exactOptionalPropertyTypes": false,
-    "skipLibCheck": true,
-    "paths": {
-      "react": ["../../node_modules/@types/react"]
-    }
+    "skipLibCheck": true
   },
-  "include": ["App.tsx", "src/**/*.ts", "src/**/*.tsx"],
+  "include": ["index.ts", "App.tsx", "src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules"]
 }

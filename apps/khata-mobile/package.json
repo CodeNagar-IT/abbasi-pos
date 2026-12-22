@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Executive Khata Ledger, Inventory Alerts & Audit mobile app for Abbasi Karyana Store (Expo / Android APK)",
-  "main": "expo/AppEntry.js",
+  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",

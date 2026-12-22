@@ -21,7 +21,11 @@
       "bundleIdentifier": "com.abbasistore.khata"
     },
     "extra": {
-      "storeName": "Abbasi Karyana Store and General Store"
-    }
+      "storeName": "Abbasi Karyana Store and General Store",
+      "eas": {
+        "projectId": "652a8685-e04d-4aca-ae03-298e14a06b6e"
+      }
+    },
+    "owner": "codenagar"
   }
 }
