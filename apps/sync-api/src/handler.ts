@@ -126,7 +126,21 @@ export function createSyncHandler(options: SyncHandlerOptions) {
   ): Promise<void> {
     const method = (req.method ?? 'GET').toUpperCase();
     const url = new URL(req.url ?? '/', 'http://localhost');
-    const pathname = url.pathname;
+
+    // Recover original pathname when rewritten by Vercel (/api/index?__path=/api/...)
+    const rewrittenPath = url.searchParams.get('__path');
+    if (rewrittenPath) {
+      url.searchParams.delete('__path');
+    }
+    const headerPath =
+      typeof req.headers['x-invoke-path'] === 'string' && req.headers['x-invoke-path'] !== '/api/index'
+        ? req.headers['x-invoke-path']
+        : typeof req.headers['x-matched-path'] === 'string' && req.headers['x-matched-path'] !== '/api/index'
+          ? req.headers['x-matched-path']
+          : null;
+    const rawPathname = rewrittenPath ?? headerPath ?? url.pathname;
+    const pathname = rawPathname.startsWith('/') ? rawPathname : `/${rawPathname}`;
+
     const corsOrigin = resolveCorsOrigin(req, configuredCors);
 
     if (method === 'OPTIONS') {
