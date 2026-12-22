@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "buildCommand": "npm --prefix ../.. run build --workspace=@abbasi-pos/shared && npm run build",
+  "installCommand": "npm --prefix ../.. install",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

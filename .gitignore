@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*
+!.env.example
+
+# Local SQLite databases & real store backups
+data/
+backups/*.sqlite
+backups/*.db
+backups/*.bak
+backups/*.json
+backups/*.csv
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

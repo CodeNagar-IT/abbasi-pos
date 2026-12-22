@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Abbasi Khata",
+    "slug": "abbasi-khata-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#059669"
+    },
+    "android": {
+      "package": "com.abbasistore.khata",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#059669"
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.abbasistore.khata"
+    },
+    "extra": {
+      "storeName": "Abbasi Karyana Store and General Store"
+    }
+  }
+}

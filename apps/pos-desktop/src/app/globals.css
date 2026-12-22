@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+}
+
+/* Custom crisp scrollbar for touch/desktop retail terminals */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+
+/* Hidden on screen; displayed exclusively during @media print */
+#receipt-print-root {
+  display: none;
+}
+
+/* Explicit named @page rules for PTP 90 / POS 80 thermal rolls (no fixed heights) */
+@page roll58 {
+  size: 58mm auto;
+  margin: 0mm;
+}
+
+@page roll80 {
+  size: 80mm auto;
+  margin: 0mm;
+}
+
+/* PTP 90 / POS 80 Thermal Receipt Print Stylesheet (zero trailing paper feed) */
+@media print {
+  @page {
+    margin: 0mm;
+    size: 80mm auto;
+  }
+
+  html,
+  body,
+  .dark html,
+  .dark body {
+    display: block !important;
+    position: static !important;
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide every sibling under <body> except the dedicated receipt print portal */
+  body > :not(#receipt-print-root) {
+    display: none !important;
+  }
+
+  #receipt-print-root,
+  .dark #receipt-print-root {
+    display: block !important;
+    position: static !important;
+    color-scheme: light !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 72mm !important;
+    max-width: 72mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #receipt-print-root[data-receipt-width='58mm'] {
+    width: 48mm !important;
+    max-width: 48mm !important;
+    page: roll58;
+  }
+
+  #receipt-print-root[data-receipt-width='80mm'] {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    page: roll80;
+  }
+
+  #receipt-print-root .print-only-receipt {
+    display: block !important;
+    position: static !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 1mm 1mm 2mm 1mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Consolas', 'Courier New', Courier, monospace !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: 0 !important;
+    line-height: 1.2 !important;
+    white-space: pre !important;
+    overflow: visible !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  #receipt-print-root .print-only-receipt.receipt-58mm {
+    page: roll58;
+    font-size: 8.5px !important;
+  }
+
+  #receipt-print-root .print-only-receipt.receipt-80mm {
+    page: roll80;
+    font-size: 9.5px !important;
+  }
+}

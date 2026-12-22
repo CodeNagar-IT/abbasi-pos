@@ -1,0 +1,28 @@
+{
+  "name": "abbasi-pos-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Abbasi Karyana Store and General Store — Offline-first POS & Khata Monorepo",
+  "workspaces": [
+    "packages/shared",
+    "apps/pos-desktop",
+    "apps/sync-api",
+    "apps/khata-mobile"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:shared": "npm run build --workspace=@abbasi-pos/shared",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "clean": "npm run clean --workspaces --if-present",
+    "migrate:export": "node scripts/migrate-export.mjs",
+    "db:seed-opening": "node scripts/db-seed-opening.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
