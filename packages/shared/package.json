@@ -9,19 +9,23 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./entities": {
       "types": "./dist/entities.d.ts",
-      "import": "./dist/entities.js"
+      "import": "./dist/entities.js",
+      "default": "./dist/entities.js"
     },
     "./validation": {
       "types": "./dist/validation.d.ts",
-      "import": "./dist/validation.js"
+      "import": "./dist/validation.js",
+      "default": "./dist/validation.js"
     },
     "./sync": {
       "types": "./dist/sync.d.ts",
-      "import": "./dist/sync.js"
+      "import": "./dist/sync.js",
+      "default": "./dist/sync.js"
     }
   },
   "files": [

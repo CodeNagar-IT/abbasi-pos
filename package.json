@@ -20,9 +20,14 @@
     "test": "npm run test --workspaces --if-present",
     "clean": "npm run clean --workspaces --if-present",
     "migrate:export": "node scripts/migrate-export.mjs",
-    "db:seed-opening": "node scripts/db-seed-opening.mjs"
+    "db:seed-opening": "node scripts/db-seed-opening.mjs",
+    "eas-build-post-install": "npm run build --workspace=@abbasi-pos/shared"
   },
   "devDependencies": {
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
   }
 }

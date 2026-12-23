@@ -9,7 +9,8 @@
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
     "build:apk": "eas build --platform android --profile preview",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "eas-build-post-install": "npm --prefix ../.. run build --workspace=@abbasi-pos/shared"
   },
   "dependencies": {
     "@abbasi-pos/shared": "0.1.0",

@@ -15,8 +15,8 @@
     "@abbasi-pos/shared": "0.1.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
