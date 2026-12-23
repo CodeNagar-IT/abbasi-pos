@@ -62,6 +62,10 @@ import {
   loadLocalSnapshot,
   saveLocalSnapshot,
 } from '@/lib/storage';
+import {
+  runDesktopCloudSync,
+  type DesktopSyncResult,
+} from '@/lib/sync';
 import type {
   CartLine,
   CategoryTile,
@@ -129,6 +133,8 @@ export default function PosTerminalPage() {
   const [showHeldModal, setShowHeldModal] = useState(false);
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [showOutboxModal, setShowOutboxModal] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncResult, setLastSyncResult] = useState<DesktopSyncResult | null>(null);
   const [rapidIntakeMode, setRapidIntakeMode] = useState(false);
   const [pendingScanBarcode, setPendingScanBarcode] = useState<string | null>(null);
   const [rapidIntakeProduct, setRapidIntakeProduct] = useState<Product | null>(null);
@@ -136,6 +142,13 @@ export default function PosTerminalPage() {
   const scanRef = useRef<HTMLInputElement>(null);
   const customerSelectRef = useRef<HTMLSelectElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const snapshotRef = useRef<PosDatabaseSnapshot | null>(null);
+  const syncingRef = useRef(false);
+  const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
 
   const showToast = useCallback((kind: ToastState['kind'], message: string) => {
     setToast({ kind, message });
@@ -188,19 +201,92 @@ export default function PosTerminalPage() {
     [],
   );
 
-  // Sync online/offline indicator
+  // Real cloud sync (push pending outbox + incremental pull) against apps/sync-api
+  const handleSyncNow = useCallback(
+    async (opts?: { silent?: boolean; forceFullPull?: boolean }) => {
+      if (syncingRef.current) return;
+      const current = snapshotRef.current;
+      if (!current) return;
+
+      syncingRef.current = true;
+      setIsSyncing(true);
+      try {
+        const { nextSnapshot, result } = await runDesktopCloudSync(current, {
+          forceFullPull: opts?.forceFullPull,
+        });
+        snapshotRef.current = nextSnapshot;
+        setSnapshot(nextSnapshot);
+        void saveLocalSnapshot(nextSnapshot);
+        setLastSyncResult(result);
+
+        if (!opts?.silent) {
+          showToast(
+            result.ok ? 'success' : 'error',
+            result.ok
+              ? result.message
+              : `${result.message}${result.httpStatus ? ` (HTTP ${result.httpStatus})` : ''}`,
+          );
+        }
+      } finally {
+        syncingRef.current = false;
+        setIsSyncing(false);
+      }
+    },
+    [showToast],
+  );
+
+  // Sync online/offline indicator + automatic background sync (reconnect, interval, mount)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setIsOnline(window.navigator.onLine);
-    const onOnline = () => setIsOnline(true);
+    const onOnline = () => {
+      setIsOnline(true);
+      void handleSyncNow({ silent: true });
+    };
     const onOffline = () => setIsOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+
+    const interval = window.setInterval(() => {
+      if (window.navigator.onLine && snapshotRef.current) {
+        void handleSyncNow({ silent: true });
+      }
+    }, 60_000);
+
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.clearInterval(interval);
     };
-  }, []);
+  }, [handleSyncNow]);
+
+  // Automatic initial pull once snapshot loads (if online and API is configured)
+  const didInitialSyncRef = useRef(false);
+  useEffect(() => {
+    if (!snapshot || didInitialSyncRef.current) return;
+    didInitialSyncRef.current = true;
+    if (typeof window !== 'undefined' && window.navigator.onLine && POS_ENV.syncApiUrl && POS_ENV.syncApiKey) {
+      void handleSyncNow({ silent: true });
+    }
+  }, [snapshot, handleSyncNow]);
+
+  // Automatic debounced background sync after local saves queue new outbox events
+  const pendingOutboxCountForAutoSync = useMemo(
+    () => (snapshot ? snapshot.outbox.filter((e) => e.status === 'pending' || e.status === 'failed').length : 0),
+    [snapshot],
+  );
+  useEffect(() => {
+    if (pendingOutboxCountForAutoSync === 0 || !isOnline || !POS_ENV.syncApiUrl || !POS_ENV.syncApiKey) {
+      return;
+    }
+    if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
+    autoSyncTimerRef.current = setTimeout(() => {
+      void handleSyncNow({ silent: true });
+    }, 2500);
+    return () => {
+      if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
+    };
+  }, [pendingOutboxCountForAutoSync, isOnline, handleSyncNow]);
 
   // Derived stock map & FEFO batch map
   const stockByProduct = useMemo(() => {
@@ -1355,10 +1441,21 @@ export default function PosTerminalPage() {
 
             <button
               type="button"
-              onClick={() => setShowOutboxModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              disabled={isSyncing}
+              onClick={() => void handleSyncNow()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
+              title="Push pending outbox and pull latest cloud data from Neon PostgreSQL"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              {isSyncing ? 'Syncing…' : 'Sync Now'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowOutboxModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              title="Inspect outbox queue and last sync error details"
+            >
               Outbox: {pendingOutboxCount}
             </button>
 
@@ -2155,19 +2252,12 @@ export default function PosTerminalPage() {
       {showOutboxModal && (
         <OutboxModal
           events={snapshot.outbox}
+          apiUrl={POS_ENV.syncApiUrl}
+          isSyncing={isSyncing}
+          lastSyncedAt={snapshot.settings.lastSyncedAt ?? null}
+          lastSyncResult={lastSyncResult}
           onClose={() => setShowOutboxModal(false)}
-          onMarkSynced={() => {
-            const now = new Date().toISOString();
-            updateSnapshot((prev) => ({
-              ...prev,
-              outbox: prev.outbox.map((ev) =>
-                ev.status === 'pending'
-                  ? { ...ev, status: 'synced', syncedAt: now }
-                  : ev,
-              ),
-            }));
-            showToast('success', 'All pending outbox events marked synced.');
-          }}
+          onSyncNow={() => void handleSyncNow()}
         />
       )}
 

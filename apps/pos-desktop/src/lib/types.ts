@@ -28,6 +28,7 @@ export interface PosSettings {
   theme: ThemeMode;
   soundEnabled: boolean;
   deviceId: string;
+  lastSyncedAt?: string | null;
 }
 
 export interface CartLine {
