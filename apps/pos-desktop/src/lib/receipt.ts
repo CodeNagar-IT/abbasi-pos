@@ -178,7 +178,9 @@ export function formatThermalReceiptText(receipt: PrintableReceipt): string {
 
   lines.push(divider);
   lines.push(centerText('Shukriya! Thank you for shopping', cols));
-  lines.push(centerText('Powered by Abbasi POS', cols));
+  lines.push(centerText('Software by CodeNagar', cols));
+  lines.push(centerText('www.codenagar.com/services', cols));
+  lines.push(centerText('WA: 03330508929', cols));
 
   return lines.join('\n');
 }

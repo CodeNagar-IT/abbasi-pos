@@ -20,8 +20,8 @@ const DEVICE = 'pos-counter-1';
 
 export const DEFAULT_SETTINGS: PosSettings = {
   storeName: POS_ENV.storeName,
-  storeAddress: 'Main Bazar, Near Jamia Masjid',
-  storePhone: '0300-0000000',
+  storeAddress: 'Tariqabad Bypass Road, Near Makri Park',
+  storePhone: '0315-5300183',
   receiptWidth: POS_ENV.receiptWidth,
   roundingMode: 'off',
   theme: 'light',
